@@ -1,10 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 function App() {
-  const [messages, setMessages] = useState([
-    { id: 1, text: 'Bem-vindo ao chat!', sender: 'bot' }
-  ])
+  const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
 
   const [user, setUser] = useState({
@@ -13,18 +11,45 @@ function App() {
     Color: '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')
   })
 
-  const handleSendMessage = () => {
+  const fetchMessages = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/messages')
+      const data = await response.json()
+      setMessages(data)
+    } catch (error) {
+      console.error('Erro ao buscar mensagens:', error)
+    }
+  }
+
+  useEffect(() => {
+    fetchMessages()
+    // Atualiza a lista a cada 2 segundos (polling simples)
+    const interval = setInterval(fetchMessages, 2000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const handleSendMessage = async () => {
     if (inputValue.trim() === '') return
 
     const newMessage = {
-      id: Date.now(),
       text: inputValue,
       sender: user.userN,
       icon: user.Color
     }
 
-    setMessages([...messages, newMessage])
+    await fetch('http://localhost:3001/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newMessage)
+    })
+
     setInputValue('')
+    fetchMessages()
+  }
+
+  const handleDelete = async (id) => {
+    await fetch(`http://localhost:3001/messages/${id}`, { method: 'DELETE' })
+    fetchMessages()
   }
 
   return (
@@ -53,6 +78,7 @@ function App() {
             alignItems: 'center'
           }}>
             {msg.text}{msg.icon && <div className="icon" style={{marginLeft: '8px', width:'25px', height:'25px', backgroundColor: msg.icon, borderRadius: '50%'}}></div>}
+            {msg.sender === user.userN && <button onClick={() => handleDelete(msg.id)} style={{ marginLeft: '8px', border: 'none', background: 'transparent', cursor: 'pointer', color: 'white', fontWeight: 'bold' }} title="Deletar">✕</button>}
           </div>
         ))}
       </div>

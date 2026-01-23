@@ -1,48 +1,61 @@
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const app = express();
 const port = 3001;
 
 app.use(cors());
 app.use(express.json());
 
-let messages = [
-  { id: 1, text: 'Bem-vindo ao chat!', sender: 'bot' }
-];
+// Conectar ao MongoDB (certifique-se que o serviço do MongoDB está rodando)
+mongoose.connect('mongodb://localhost:27017/chat_online')
+  .then(() => console.log('Conectado ao MongoDB'))
+  .catch(err => console.error('Erro ao conectar ao MongoDB:', err));
+
+// Definição do Schema e Modelo para Mensagens
+const messageSchema = new mongoose.Schema({
+  text: String,
+  sender: String,
+  icon: String,
+});
+
+const Message = mongoose.model('Message', messageSchema);
 
 // READ - Listar todas as mensagens
-app.get('/messages', (req, res) => {
-  res.json(messages)
-})
+app.get('/messages', async (req, res) => {
+  try {
+    const messages = await Message.find();
+    res.json(messages);
+  } catch (error) {
+    res.status(500).json({ error: 'Erro ao buscar mensagens' });
+  }
+});
+
 // CREATE - Criar nova mensagem
-app.post('/messages', (req, res) => {
+app.post('/messages', async (req, res) => {
   const { text, sender, icon } = req.body;
-  const newMessage = {
-    id: Date.now(),
-    text,
-    sender,
-    icon
-  };
-  messages.push(newMessage);
+  const newMessage = new Message({ text, sender, icon });
+  await newMessage.save();
   res.status(201).json(newMessage);
 });
 
 // UPDATE - Atualizar mensagem (exemplo de implementação)
-app.put('/messages/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const index = messages.findIndex(m => m.id === id);
-  if (index !== -1  && messages ) {
-    messages[index] = { ...messages[index], ...req.body };
-    res.json(messages[index]);
+app.put('/messages/:id', async (req, res) => {
+  const { id } = req.params;
+  // { new: true } retorna o objeto atualizado
+  const updatedMessage = await Message.findByIdAndUpdate(id, req.body, { new: true });
+  
+  if (updatedMessage) {
+    res.json(updatedMessage);
   } else {
     res.status(404).json({ error: 'Mensagem não encontrada' });
   }
 });
 
 // DELETE - Deletar mensagem
-app.delete('/messages/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  messages = messages.filter(m => m.id !== id);
+app.delete('/messages/:id', async (req, res) => {
+  const { id } = req.params;
+  await Message.findByIdAndDelete(id);
   res.status(204).send();
 });
 

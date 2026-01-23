@@ -4,10 +4,11 @@ import './App.css'
 function App() {
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   const [user, setUser] = useState({
-    id: 2, 
-    userN: "Matheus", 
+    userN: "", 
+    password: "",
     Color: '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')
   })
 
@@ -20,6 +21,14 @@ function App() {
       console.error('Erro ao buscar mensagens:', error)
     }
   }
+
+  const handleLogin = async () => {
+    if (user.userN.trim() && user.password.trim()) {
+      setIsLoggedIn(true)
+      console.log(" os dados são: " + user.userN + " " + user.password)
+    }
+  }
+
 
   useEffect(() => {
     fetchMessages()
@@ -47,12 +56,38 @@ function App() {
     fetchMessages()
   }
 
+  const Login = async () =>{}
+
+  const Cadastro = async () =>{}
+
   const handleDelete = async (id) => {
     await fetch(`http://localhost:3001/messages/${id}`, { method: 'DELETE' })
     fetchMessages()
   }
 
+  if (!isLoggedIn) {
+    return (
+      <div style={{ maxWidth: '400px', margin: '5rem auto', padding: '2rem', border: '1px solid #ccc', borderRadius: '8px', textAlign: 'center' }}>
+        <h2>Bem-vindo</h2>
+        <p>Deseja fazer login ou se cadastrar?</p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px' }}>
+          <input type="button" value="Login" onClick={Login} />
+          <input type="button" value="Cadastro" onClick={Cadastro} />
+        </div>
+        <div style={{ textAlign: 'left' }}>
+          <p>Nome de usuário:</p>
+          <input type="text" placeholder="Digite seu usuário" value={user.userN} onChange={(e) => setUser({ ...user, userN: e.target.value })} style={{ width: '100%', marginBottom: '10px', padding: '8px', boxSizing: 'border-box' }} />
+          <p>Senha:</p>
+          <input type="password" placeholder="Digite sua senha" value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} style={{ width: '100%', marginBottom: '20px', padding: '8px', boxSizing: 'border-box' }} />
+        </div>
+        <button onClick={handleLogin} style={{ padding: '10px 20px', cursor: 'pointer' }}>Entrar</button>
+      </div>
+    )
+  }
+
   return (
+
+    
     <div style={{ maxWidth: '600px', margin: '0 auto', padding: '2rem' }}>
       <h1>Chat Shopping</h1>
       <div style={{
@@ -70,7 +105,7 @@ function App() {
           <div key={msg.id} style={{
             alignSelf: msg.sender === user.userN ? 'flex-end' : 'flex-start',
             backgroundColor: msg.sender === user.userN ? '#208cffff' : '#e9ecef',
-            color: msg.sender === user.userN ? '#fff' : '#333',
+            color: msg.sender === user.userN ? '#fff' : '#33  3',
             padding: '0.5rem 1rem',
             borderRadius: '1rem',
             maxWidth: '70%',

@@ -1,14 +1,18 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+require('dotenv').config(); // Carrega as variáveis de ambiente do arquivo .env
 const app = express();
 const port = 3001;
 
 app.use(cors());
 app.use(express.json());
 
-// Conectar ao MongoDB (certifique-se que o serviço do MongoDB está rodando)
-mongoose.connect('mongodb://localhost:27017/chat_online')
+// A string de conexão agora é lida de forma segura do arquivo .env
+const mongoURI = process.env.MONGO_URI;
+
+// Conectar ao MongoDB
+mongoose.connect(mongoURI)
   .then(() => console.log('Conectado ao MongoDB'))
   .catch(err => console.error('Erro ao conectar ao MongoDB:', err));
 

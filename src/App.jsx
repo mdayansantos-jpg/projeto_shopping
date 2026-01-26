@@ -5,6 +5,7 @@ function App() {
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [isLogin, setIsLogin] = useState(true)
 
   const [user, setUser] = useState({
     userN: "", 
@@ -56,10 +57,6 @@ function App() {
     fetchMessages()
   }
 
-  const Login = async () =>{}
-
-  const Cadastro = async () =>{}
-
   const handleDelete = async (id) => {
     await fetch(`http://localhost:3001/messages/${id}`, { method: 'DELETE' })
     fetchMessages()
@@ -68,11 +65,35 @@ function App() {
   if (!isLoggedIn) {
     return (
       <div style={{ maxWidth: '400px', margin: '5rem auto', padding: '2rem', border: '1px solid #ccc', borderRadius: '8px', textAlign: 'center' }}>
-        <h2>Bem-vindo</h2>
+        <h2>{isLogin ? 'Login' : 'Cadastro'}</h2>
         <p>Deseja fazer login ou se cadastrar?</p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px' }}>
-          <input type="button" value="Login" onClick={Login} />
-          <input type="button" value="Cadastro" onClick={Cadastro} />
+          <button
+            onClick={() => setIsLogin(true)}
+            style={{
+              padding: '10px 20px',
+              cursor: 'pointer',
+              backgroundColor: isLogin ? '#007bff' : '#f0f0f0',
+              color: isLogin ? 'white' : 'black',
+              border: 'none',
+              borderRadius: '4px'
+            }}
+          >
+            Login
+          </button>
+          <button
+            onClick={() => setIsLogin(false)}
+            style={{
+              padding: '10px 20px',
+              cursor: 'pointer',
+              backgroundColor: !isLogin ? '#007bff' : '#f0f0f0',
+              color: !isLogin ? 'white' : 'black',
+              border: 'none',
+              borderRadius: '4px'
+            }}
+          >
+            Cadastro
+          </button>
         </div>
         <div style={{ textAlign: 'left' }}>
           <p>Nome de usuário:</p>
@@ -80,7 +101,7 @@ function App() {
           <p>Senha:</p>
           <input type="password" placeholder="Digite sua senha" value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} style={{ width: '100%', marginBottom: '20px', padding: '8px', boxSizing: 'border-box' }} />
         </div>
-        <button onClick={handleLogin} style={{ padding: '10px 20px', cursor: 'pointer' }}>Entrar</button>
+        <button onClick={handleLogin} style={{ padding: '10px 20px', cursor: 'pointer' }}>{isLogin ? 'Entrar' : 'Cadastrar'}</button>
       </div>
     )
   }
